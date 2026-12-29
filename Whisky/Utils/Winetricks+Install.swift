@@ -113,7 +113,7 @@ extension Winetricks {
             "WINEPREFIX": bottleURL.path(percentEncoded: false),
             "WINE": "wine64",
             "PATH": [
-                WhiskyWineInstaller.binFolder.path(percentEncoded: false),
+                WineSandbox.binFolder.path(percentEncoded: false),
                 resourcesURL.path(percentEncoded: false),
                 "/usr/bin",
                 "/bin"

@@ -53,6 +53,18 @@ Shard is free software under the GNU General Public License v3.0. See `LICENSE`.
   - The lolly/lollypop CLS family uses its standalone `cls-*_x64.exe` codec in file mode; the x86 CLS wrapper DLLs deadlock under Wine.
   - Stale generic `arc.ini` entries that name a tool the payload does not ship fall back to the matching `cls-<method>.dll` or native decoder instead of failing mid-extraction.
 
+## Sandbox
+
+Wine lets a Windows program use every file and connection you can. Shard therefore runs `wine`, `wineserver` and the whole repack import inside a macOS sandbox (`sandbox-exec`).
+
+By default a program can change only its own bottle, can read only the bottle, the runtime and the folder of a program you opened, cannot start Mac apps, and has no network. Each bottle has a **Security** setting:
+
+- **Sandboxed, no internet** (default, also for existing bottles)
+- **Sandboxed, internet allowed**: needed for Steam and other launchers, online play and Discord presence
+- **Off**: the old behaviour
+
+Limits: this is not a virtual machine, and many macOS system services remain reachable. A program can still damage anything inside its own bottle. The app and winetricks work on bottle files from outside the sandbox. Extra drive letters mapped to Mac folders are blocked while sandboxed. The engine CLI run by hand is not sandboxed. Only run software you trust.
+
 ## Layout
 
 - `Whisky/` - SwiftUI app fork.

@@ -33,7 +33,7 @@ from . import repack
 FORBIDDEN = re.compile(
     r'(?i)(?:^|[&|\s])(?:format|diskpart|vssadmin|bcdedit|shutdown|takeown|icacls|'
     r'powershell|pwsh|bitsadmin|certutil|reg\s+(?:add|delete)|net\s+user|schtasks|'
-    r'taskkill|del\s+/s|rd\s+/s|rmdir\s+/s)\b'
+    r'taskkill|(?:del|erase|rd|rmdir)(?:\s+/[a-z](?::[a-z-]*)?)*?\s*/s)\b'
 )
 URL = re.compile(r'(?i)https?://|bit\.ly')
 COUNTDOWN = re.compile(r'(?i)(?:^|["\s&|])[^"\s&|]*countdown\.exe(?:["\s&|]|$)')
@@ -44,7 +44,9 @@ SAFE_CLEANUP = re.compile(
 
 
 def _check_forbidden(line):
-    if FORBIDDEN.search(line) and not SAFE_CLEANUP.match(line):
+    # cmd drops carets, so 'po^wershell' runs powershell. This list only
+    # catches obvious tampering; the sandbox is what contains a script.
+    if FORBIDDEN.search(line.replace('^', '')) and not SAFE_CLEANUP.match(line):
         raise RuntimeError(f'refusing suspicious post-processing command: {line}')
 
 

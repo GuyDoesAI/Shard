@@ -83,6 +83,7 @@ struct ConfigView: View {
                 onRetryRetinaMode: loadRetinaMode,
                 onRetryDpi: loadDpi
             )
+            IsolationConfigSection(bottle: bottle)
             LauncherConfigSection(
                 bottle: bottle,
                 isExpanded: $launcherSectionExpanded,

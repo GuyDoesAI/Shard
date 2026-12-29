@@ -109,7 +109,7 @@ struct TerminalEnvironmentCommandTests {
         for (key, value) in expected where Wine.isValidEnvKey(key) {
             #expect(exported[key] == value, "\(key)")
         }
-        #expect(exported["PATH"] == "\(WhiskyWineInstaller.binFolder.path):\(TestShell.basePath)")
+        #expect(exported["PATH"] == "\(WineSandbox.binFolder.path):\(TestShell.basePath)")
         #expect(exported["WINE"] == "wine64")
         #expect(!FileManager.default.fileExists(atPath: marker.path))
     }

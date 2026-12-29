@@ -16,8 +16,14 @@ need cargo "brew install rust"
 need i686-w64-mingw32-gcc "brew install mingw-w64"
 need git "xcode-select --install"
 
+# Pinned so a change upstream cannot slip into the helpers.
+FREEARC_COMMIT=e6ea6f4048fa51afd08e2ddc1bda1a60d3229103
 if [[ ! -d "$SRC/freearc" ]]; then
-  git clone -q --depth 1 https://github.com/M-Gonzalo/FreeArc "$SRC/freearc"
+  git init -q "$SRC/freearc"
+fi
+if [[ "$(git -C "$SRC/freearc" rev-parse -q --verify HEAD)" != "$FREEARC_COMMIT" ]]; then
+  git -C "$SRC/freearc" fetch -q --depth 1 https://github.com/M-Gonzalo/FreeArc "$FREEARC_COMMIT"
+  git -C "$SRC/freearc" checkout -q --detach FETCH_HEAD
 fi
 C="$SRC/freearc/Compression"
 mkdir -p "$SRC/shim"; echo '#include <stdlib.h>' > "$SRC/shim/malloc.h"

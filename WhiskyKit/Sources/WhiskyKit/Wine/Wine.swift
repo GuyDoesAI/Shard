@@ -89,9 +89,9 @@ public class Wine {
     ///
     /// This is the main Wine binary used to execute Windows applications.
     /// The binary is located within the WhiskyWine installation directory.
-    public static let wineBinary: URL = WhiskyWineInstaller.binFolder.appending(path: "wine64")
+    public static let wineBinary: URL = WineSandbox.binFolder.appending(path: "wine64")
     /// URL to the `wineserver` binary for Wine server management.
-    private static let wineserverBinary: URL = WhiskyWineInstaller.binFolder.appending(path: "wineserver")
+    private static let wineserverBinary: URL = WineSandbox.binFolder.appending(path: "wineserver")
 
     /// Run a process on a executable file given by the `executableURL`
     private static func runProcess(
@@ -864,7 +864,7 @@ public class Wine {
     @MainActor
     public static func generateTerminalEnvironmentCommand(bottle: Bottle) -> String {
         generateTerminalEnvironmentCommand(
-            binFolder: WhiskyWineInstaller.binFolder,
+            binFolder: WineSandbox.binFolder,
             environment: constructWineEnvironment(for: bottle)
         )
     }

@@ -191,3 +191,52 @@ struct WineConfigSection: View {
         }
     }
 }
+
+/// Whether this bottle's Windows programs are sandboxed. See ``WineSandbox``.
+struct IsolationConfigSection: View {
+    @ObservedObject var bottle: Bottle
+    @State private var mode = WineSandbox.Mode.offline
+    @State private var confirmOff = false
+    @State private var failure: String?
+
+    var body: some View {
+        Section("Security") {
+            Picker("Sandbox", selection: Binding(get: { mode }, set: { select($0) })) {
+                Text("Sandboxed, no internet (recommended)").tag(WineSandbox.Mode.offline)
+                Text("Sandboxed, internet allowed").tag(WineSandbox.Mode.network)
+                Text("Off: full access to your Mac").tag(WineSandbox.Mode.off)
+            }
+            Text(failure ?? "Sandboxed programs can only change files inside this bottle. "
+                + "Changing this stops the programs running in it.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .task(id: bottle.url) { mode = WineSandbox.mode(forPrefix: bottle.url) }
+        .confirmationDialog("Turn the sandbox off for this bottle?", isPresented: $confirmOff) {
+            Button("Turn Off", role: .destructive) { apply(.off) }
+        } message: {
+            Text("Every program in this bottle will be able to read, change and send your files.")
+        }
+    }
+
+    private func select(_ newMode: WineSandbox.Mode) {
+        guard newMode != mode else { return }
+        if newMode == .off {
+            confirmOff = true
+        } else {
+            apply(newMode)
+        }
+    }
+
+    private func apply(_ newMode: WineSandbox.Mode) {
+        // Stop first: a running wineserver keeps its old containment.
+        Wine.killBottleAndWait(bottle: bottle)
+        do {
+            try WineSandbox.setMode(newMode, forPrefix: bottle.url)
+            mode = newMode
+            failure = nil
+        } catch {
+            failure = "Could not save the setting: \(error.localizedDescription)"
+        }
+    }
+}

@@ -167,15 +167,34 @@ enum ShardEngine {
             env["PORTER_TOOLS"] = engine.appendingPathComponent("tools").path
         }
         env["PORTER_HOME"] = work.path
+        env["TMPDIR"] = work.appending(path: "tmp").path
         env["PYTHONUNBUFFERED"] = "1"
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         env["PYTHONNOUSERSITE"] = "1"
-        if let wine = decoderWineRoot {
-            env["PORTER_DECODER_WINE"] = wine.path
+        if decoderWineRoot != nil {
+            env["PORTER_DECODER_WINE"] = WineSandbox.launcherRoot.path(percentEncoded: false)
         }
         let basePath = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         env["PATH"] = basePath + ":" + (env["PATH"] ?? "")
         return env
+    }
+
+    /// The engine parses untrusted files and runs the repack's own programs,
+    /// so it and everything it starts run in one offline sandbox.
+    static func sandboxedArguments(
+        python: URL, arguments: [String], source: URL, work: URL, bottle: URL?
+    ) throws -> [String] {
+        guard let engine = engineDirectory else { throw ShardEngineError.engineMissing }
+        try FileManager.default.createDirectory(
+            at: work.appending(path: "tmp"), withIntermediateDirectories: true
+        )
+        let readable = [WhiskyWineInstaller.libraryFolder, source, engine, WineSandbox.launcherRoot]
+        return try WineSandbox.helperArguments(
+            command: [python.path] + arguments,
+            writable: [work] + (bottle.map { [$0] } ?? []),
+            readable: readable,
+            prefix: work.appending(path: "decoder-prefix")
+        )
     }
 
     static func runProcess(
@@ -236,9 +255,13 @@ enum ShardEngine {
         let stdout = work.appendingPathComponent("probe.stdout")
         let stderr = work.appendingPathComponent("probe.stderr")
         _ = try runProcess(
-            python,
-            arguments: [engine.appendingPathComponent("shard_engine.py").path,
-                        "probe", source.path, "--work", work.path],
+            URL(fileURLWithPath: "/usr/bin/sandbox-exec"),
+            arguments: sandboxedArguments(
+                python: python,
+                arguments: [engine.appendingPathComponent("shard_engine.py").path,
+                            "probe", source.path, "--work", work.path],
+                source: source, work: work, bottle: nil
+            ),
             environment: environment(work: work),
             currentDirectory: engine,
             stdout: stdout,

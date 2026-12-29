@@ -240,7 +240,7 @@ final class RepackImportModel: ObservableObject {
         let outHandle = try FileHandle(forWritingTo: stdout)
         let errHandle = try FileHandle(forWritingTo: stderr)
         let process = Process()
-        process.executableURL = python
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/sandbox-exec")
         var arguments = [
             engine.appending(path: "shard_engine.py").path,
             "extract", source.path, output.path,
@@ -250,7 +250,9 @@ final class RepackImportModel: ObservableObject {
         if !skip.isEmpty {
             arguments.append(contentsOf: ["--skip", skip.joined(separator: ",")])
         }
-        process.arguments = arguments
+        process.arguments = try ShardEngine.sandboxedArguments(
+            python: python, arguments: arguments, source: source, work: work, bottle: currentBottle?.url
+        )
         process.environment = ShardEngine.environment(work: work)
         process.currentDirectoryURL = engine
         process.standardInput = FileHandle.nullDevice

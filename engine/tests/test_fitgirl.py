@@ -54,6 +54,14 @@ class FitGirlPostprocessTests(unittest.TestCase):
                 prepare = fitgirl.prepare_script(script.read_text(), out, script)
                 self.fail(f'expected rejection, got {prepare}')
 
+    def test_forbidden_filter_ignores_switch_order_and_carets(self):
+        for line in ('del /q /s Z:\\Users', 'rmdir /q /s Z:\\Users', 'erase /f /s x',
+                     'del /a:h /s x', 'po^wershell -c x'):
+            with self.assertRaises(RuntimeError, msg=line):
+                fitgirl._check_forbidden(line)
+        for line in ('del /q /f temp\\a.fga', 'rmdir /s /q temp', 'del file/s.bin'):
+            fitgirl._check_forbidden(line)
+
     def test_run_exe_line_is_rewritten_to_sanitized_command_list(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'game'
