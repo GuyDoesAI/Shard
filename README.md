@@ -1,3 +1,21 @@
+# Shard (safety-focused fork)
+
+**Credit:** Shard was created by [Shreyansh Singh (@sherucon)](https://github.com/sherucon), and the app and its features are their work. This is an unofficial fork of [sherucon/Shard](https://github.com/sherucon/Shard), released under the same GPL-3.0 license. Shard is itself built on [Whisky](https://github.com/frankea/Whisky).
+
+## What this fork fixes
+
+- Windows programs and the repack import now run in a macOS sandbox that limits access to your files and the internet. It is on by default, with a per-bottle "Security" setting.
+- Fixed a flaw in the command filter that let some dangerous commands through.
+- The FreeArc source used to build the helper tools is pinned to one exact version.
+
+This is not a virtual machine and does not make untrusted software safe.
+
+**Note:** the download links and install commands below install the original developer's releases, which do not include these fixes. To get them, build this fork from source.
+
+---
+
+**Here's the developer's README:**
+
 # Shard
 
 Shard is a free, open-source macOS app that turns a local FitGirl repack folder into a finished, playable game in its own Mac bottle. It is built on Whisky, runs on Apple Silicon with macOS 15 or newer, and never runs the repack's setup.exe. [Website](https://shard.sherucon.me/) | [Releases](https://github.com/sherucon/Shard/releases) | [Homebrew tap](https://github.com/sherucon/homebrew-shard
@@ -52,18 +70,6 @@ Shard is free software under the GNU General Public License v3.0. See `LICENSE`.
   - Raw extraction is checked against archive file sizes; FitGirl staging folders are removed after post-processing.
   - The lolly/lollypop CLS family uses its standalone `cls-*_x64.exe` codec in file mode; the x86 CLS wrapper DLLs deadlock under Wine.
   - Stale generic `arc.ini` entries that name a tool the payload does not ship fall back to the matching `cls-<method>.dll` or native decoder instead of failing mid-extraction.
-
-## Sandbox
-
-Wine lets a Windows program use every file and connection you can. Shard therefore runs `wine`, `wineserver` and the whole repack import inside a macOS sandbox (`sandbox-exec`).
-
-By default a program can change only its own bottle, can read only the bottle, the runtime and the folder of a program you opened, cannot start Mac apps, and has no network. Each bottle has a **Security** setting:
-
-- **Sandboxed, no internet** (default, also for existing bottles)
-- **Sandboxed, internet allowed**: needed for Steam and other launchers, online play and Discord presence
-- **Off**: the old behaviour
-
-Limits: this is not a virtual machine, and many macOS system services remain reachable. A program can still damage anything inside its own bottle. The app and winetricks work on bottle files from outside the sandbox. Extra drive letters mapped to Mac folders are blocked while sandboxed. The engine CLI run by hand is not sandboxed. Only run software you trust.
 
 ## Layout
 
